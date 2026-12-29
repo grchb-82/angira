@@ -6,7 +6,7 @@ substitutions:
   # Bei mehreren Ankern je Gerät eine Kopie dieser Datei mit eigenem Namen anlegen.
   device_name: angira
   friendly_name: DODENA ANGIRA
-  firmware_version: "0.1.0"
+  firmware_version: "0.2.0"
 
 esphome:
   name: ${device_name}
@@ -20,4 +20,5 @@ packages:
   board: !include angira/packages/board.yaml
   network: !include angira/packages/network.yaml
   ble_anchor: !include angira/packages/ble_anchor.yaml
+  phones: !include angira/packages/phones.yaml
   diagnostics: !include angira/packages/diagnostics.yaml

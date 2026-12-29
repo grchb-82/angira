@@ -5,6 +5,9 @@ esp32:
   flash_size: 4MB
   framework:
     type: esp-idf
+    advanced:
+      # Das Entsiegeln der iPhone-Schlüssel braucht mehr Stapelspeicher als die üblichen 8 KB.
+      loop_task_stack_size: 16384
 
 logger:
   level: INFO

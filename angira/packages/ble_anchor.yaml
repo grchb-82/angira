@@ -19,6 +19,8 @@ esp32_ble_tracker:
     - then:
         - lambda: |-
             akudiko_beacon::registry.sample(x.address_uint64(), x.get_rssi());
+            if (const auto *phone = akudiko_phone::keys.find(x.address_uint64()))
+              akudiko_beacon::registry.sample_phone(*phone, x.get_rssi());
             static const auto apple = esphome::esp32_ble_tracker::ESPBTUUID::from_uint16(0x004C);
             for (const auto &entry : x.get_manufacturer_datas()) {
               if (entry.uuid == apple)
@@ -71,6 +73,8 @@ text:
           } else {
             ESP_LOGI("ble_anchor", "%u Beacons registriert", static_cast<unsigned>(akudiko_beacon::registry.size()));
           }
+          akudiko_phone::keys.keep(akudiko_beacon::registry.phones());
+          id(phone_keys_version).publish_state(akudiko_phone::keys.state());
 
 text_sensor:
   - platform: template

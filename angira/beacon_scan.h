@@ -2,7 +2,8 @@
 
 // In Home Assistant registrierte Beacons und ihre Signalstärke in der laufenden Suche.
 // Die Integration sendet die vollständige Liste als "id=AABBCCDDEEFF;id=I0123456789ABCDEF;...":
-// eine MAC-Adresse oder "I" und der Schlüssel eines iBeacons (siehe ibeacon_key).
+// eine MAC-Adresse, "I" und der Schlüssel eines iBeacons (siehe ibeacon_key) oder nur "P" für ein
+// iPhone, das mithilfe von phone_keys.h erkannt wird.
 // Jedes andere Gerät wird ignoriert, also weder gespeichert noch geloggt oder gemeldet.
 // Format und Schlüssel müssen zu beacons.py der Integration passen. Nur aus der Hauptschleife aufrufen.
 #include <algorithm>
@@ -11,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 namespace akudiko_beacon {
 constexpr size_t max_beacons = 10;
@@ -19,12 +21,12 @@ constexpr size_t mac_length = 12;
 constexpr size_t ibeacon_key_length = 16;
 constexpr size_t ibeacon_payload_length = 20;  // UUID, Major und Minor
 
-enum class Kind { mac, ibeacon };
+enum class Kind { mac, ibeacon, phone };
 
 struct Beacon {
   std::string id;
   Kind kind{Kind::mac};
-  uint64_t key{0};  // MAC-Adresse oder iBeacon-Schlüssel
+  uint64_t key{0};  // MAC-Adresse oder iBeacon-Schlüssel, 0 bei einem iPhone
   int32_t scan_sum{0};
   uint32_t scan_count{0};
 };
@@ -65,6 +67,12 @@ class Registry {
   }
   bool empty() const { return count_ == 0; }
   size_t size() const { return count_; }
+  std::vector<std::string> phones() const {
+    std::vector<std::string> ids;
+    for (size_t i = 0; i < count_; ++i)
+      if (beacons_[i].kind == Kind::phone) ids.push_back(beacons_[i].id);
+    return ids;
+  }
 
   void begin_scan() {
     for (auto &beacon : beacons_) {
@@ -72,11 +80,17 @@ class Registry {
       beacon.scan_count = 0;
     }
   }
-  void sample(uint64_t address, int rssi) { record(Kind::mac, address, rssi); }
+  void sample(uint64_t address, int rssi) {
+    record([&](const Beacon &beacon) { return beacon.kind == Kind::mac && beacon.key == address; }, rssi);
+  }
+  void sample_phone(const std::string &id, int rssi) {
+    record([&](const Beacon &beacon) { return beacon.kind == Kind::phone && beacon.id == id; }, rssi);
+  }
   // Apple-Herstellerdaten ohne Firmenkennung: 02 15, UUID, Major, Minor, Sendeleistung.
   void sample_manufacturer_data(const uint8_t *data, size_t size, int rssi) {
     if (data == nullptr || size < 2 + ibeacon_payload_length || data[0] != 0x02 || data[1] != 0x15) return;
-    record(Kind::ibeacon, ibeacon_key(data + 2), rssi);
+    const uint64_t key = ibeacon_key(data + 2);
+    record([&](const Beacon &beacon) { return beacon.kind == Kind::ibeacon && beacon.key == key; }, rssi);
   }
   // Liefert "Nummer|id=-67.3;id=-71.0" oder einen leeren Text, wenn kein registrierter Beacon
   // empfangen wurde. Die laufende Nummer macht gleiche Messwerte unterscheidbar.
@@ -97,10 +111,10 @@ class Registry {
   }
 
  private:
-  void record(Kind kind, uint64_t key, int rssi) {
+  template<class Match> void record(const Match &match, int rssi) {
     if (rssi < -127 || rssi > 0) return;
     for (size_t i = 0; i < count_; ++i) {
-      if (beacons_[i].kind != kind || beacons_[i].key != key) continue;
+      if (!match(beacons_[i])) continue;
       beacons_[i].scan_sum += rssi;
       ++beacons_[i].scan_count;
       return;
@@ -108,16 +122,18 @@ class Registry {
   }
   bool add(const std::string &entry) {
     if (count_ == max_beacons || entry.size() < id_length + 2 || entry[id_length] != '=') return false;
-    const Kind kind = entry[id_length + 1] == 'I' ? Kind::ibeacon : Kind::mac;
-    const size_t start = id_length + (kind == Kind::ibeacon ? 2 : 1);
-    if (entry.size() - start != (kind == Kind::ibeacon ? ibeacon_key_length : mac_length)) return false;
+    const char mark = entry[id_length + 1];
+    const Kind kind = mark == 'I' ? Kind::ibeacon : mark == 'P' ? Kind::phone : Kind::mac;
+    const size_t start = id_length + (kind == Kind::mac ? 1 : 2);
+    const size_t length = kind == Kind::mac ? mac_length : kind == Kind::ibeacon ? ibeacon_key_length : 0;
+    if (entry.size() - start != length) return false;
     uint64_t key = 0;
     for (size_t i = start; i < entry.size(); ++i) {
       const int digit = hex_digit(entry[i]);
       if (digit < 0) return false;
       key = (key << 4) | uint64_t(digit);
     }
-    if (key == 0) return false;
+    if (key == 0 && kind != Kind::phone) return false;
     beacons_[count_].id = entry.substr(0, id_length);
     beacons_[count_].kind = kind;
     beacons_[count_].key = key;
