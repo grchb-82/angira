@@ -1,0 +1,23 @@
+# DODENA ANGIRA
+# Bluetooth-Anker: misst registrierte Beacons für die Ortung von AKUDIKO. Läuft auf einem ESP32-C6 Dev Board über Thread.
+# Hier stehen nur Name und Version. Die Bausteine liegen unter angira/packages.
+
+substitutions:
+  # Bei mehreren Ankern je Gerät eine Kopie dieser Datei mit eigenem Namen anlegen.
+  device_name: angira
+  friendly_name: DODENA ANGIRA
+  firmware_version: "0.1.0"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.12.0
+  project:
+    name: dodena.angira
+    version: ${firmware_version}
+
+packages:
+  board: !include angira/packages/board.yaml
+  network: !include angira/packages/network.yaml
+  ble_anchor: !include angira/packages/ble_anchor.yaml
+  diagnostics: !include angira/packages/diagnostics.yaml

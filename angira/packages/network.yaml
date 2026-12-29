@@ -1,0 +1,17 @@
+# ESPHome über Thread, ohne WLAN und ohne Matter
+
+openthread:
+  # Nur Endgerät: Ein Thread-Router muss ständig empfangen, das verträgt sich nicht mit der Beacon-Suche.
+  device_type: MTD
+  tlv: !secret dodena_thread_tlv
+
+api:
+  id: ha_api
+  encryption:
+    key: !secret dodena_api_key
+  # Ein Neustart von Home Assistant startet den Anker nicht neu.
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    encryption:   # nutzt den Schlüssel der API
