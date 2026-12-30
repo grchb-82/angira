@@ -1,13 +1,13 @@
 # Commit title
 
-feat: measure iPhones paired with AKUDIKO (v0.2.0)
+feat: listen for beacons almost without a pause (v0.3.0)
 
 # Commit note
 
-Recognize iPhones that were paired with an AKUDIKO and report their signal strength like that of other beacons.
+Measure in sections of 10 seconds one after the other instead of 5 seconds every 30 seconds.
 
-- Receive the keys of the registered iPhones from the AKUDIKO integration, sealed for this anchor
-- Keep the keys in memory only and delete them when a beacon is revoked
-- Report the state of the keys in the entity "AKUDIKO iPhone Schluessel"
-- Give the main loop a stack of 16 KB for the decryption
-- Add the example for secrets.yaml and a .gitignore
+- Listen 45 ms of every 60 ms, with gaps that the retries of a Thread router can use
+- Make the share adjustable with the substitution "scan_window"
+- Start a measurement again if its end was not reported within 20 seconds
+- Do not listen without a connection to Home Assistant, so that Thread can recover
+- Remove the button for fast measurements

@@ -21,6 +21,11 @@ Es wird nichts verdrahtet.
 
 **Mehrere Anker:** Je Gerät eine Kopie von `angira.yaml` anlegen und darin `device_name` und `friendly_name` ändern, z. B. `angira-flur` und `DODENA ANGIRA Flur`. Den Ordner `angira` nutzen alle gemeinsam.
 
+### Update von 0.2.0
+
+1. Den Ordner `angira` ersetzen.
+2. In `angira.yaml` und in eigenen Kopien davon die Version anpassen und jeden Anker in ESPHome neu installieren.
+
 ### Update von 0.1.0
 
 1. `angira.yaml` und den Ordner `angira` ersetzen.
@@ -56,18 +61,23 @@ Wer den Schlüssel eines iPhones kennt, kann es überall wiedererkennen. Er wird
 
 | Vorgang | Reaktion |
 |---|---|
-| Normalbetrieb | Alle 30 Sekunden eine Messung von 5 Sekunden |
-| Ortungsansicht an einem AKUDIKO geöffnet | Messung alle 10 Sekunden |
+| Normalbetrieb | Fast ununterbrochen Messungen von 10 Sekunden, nach jeder ein Messwert an Home Assistant |
 | Kein Beacon registriert oder keine Verbindung zu Home Assistant | Keine Messung |
 | Schalter **AKUDIKO Anker Messung** aus | Keine Messung |
 | Bluetooth-Gerät ohne Registrierung | Wird weder gespeichert noch gemeldet |
+
+Der Anker lauscht etwa 70 % der Zeit. In den Lücken dazwischen empfängt er Daten über Thread. Reißt die Verbindung zu Home Assistant wiederholt ab, hilft zuerst ein Platz mit besserem Thread-Empfang. Reicht das nicht, bekommt Thread mehr Zeit, wenn unter `substitutions:` in `angira.yaml` ein kleinerer Wert als die üblichen 45 ms steht:
+
+```yaml
+  scan_window: 30ms
+```
 
 Die Namen der Entitäten mit „AKUDIKO“ nicht in der Firmware ändern, daran erkennt die Integration den Anker.
 
 ### Grenzen
 
 - Gemessen werden Beacons mit fester MAC-Adresse, iBeacons und angelernte iPhones. Viele iPhones senden gesperrt kaum noch oder gar nicht; dann fehlt auch am Anker der Messwert.
-- Thread und Bluetooth teilen sich eine Antenne. Der Anker nimmt deshalb nur als Endgerät am Thread-Netz teil und leitet keine Daten für andere Geräte weiter. Er braucht guten Empfang zu einem Thread-Router oder Border Router. Während einer Messung können Updates und Bedienung verzögert sein.
+- Thread und Bluetooth teilen sich eine Antenne. Der Anker nimmt deshalb nur als Endgerät am Thread-Netz teil und leitet keine Daten für andere Geräte weiter. Er braucht guten Empfang zu einem Thread-Router oder Border Router. Änderungen aus Home Assistant kommen etwas verzögert an. Während eines Updates wird nicht gemessen.
 
 ## Aufbau
 

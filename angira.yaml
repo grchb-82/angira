@@ -6,7 +6,7 @@ substitutions:
   # Bei mehreren Ankern je Gerät eine Kopie dieser Datei mit eigenem Namen anlegen.
   device_name: angira
   friendly_name: DODENA ANGIRA
-  firmware_version: "0.2.0"
+  firmware_version: "0.3.0"
 
 esphome:
   name: ${device_name}
