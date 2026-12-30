@@ -15,7 +15,7 @@ Es wird nichts verdrahtet.
 ## Installation
 
 1. `angira.yaml` und den Ordner `angira` in das ESPHome-Konfigurationsverzeichnis kopieren.
-2. Die beiden Einträge aus `secrets.yaml.example` in die `secrets.yaml` übernehmen und ausfüllen. Sind sie von DODENA SCALOS schon vorhanden, genügen diese.
+2. Die beiden Einträge aus `secrets.yaml.example` in die `secrets.yaml` übernehmen und ausfüllen. Sind sie von DODENA ZIGARIA (früher SCALOS) schon vorhanden, genügen diese.
 3. Firmware beim ersten Mal über USB installieren. Spätere Updates laufen über Thread.
 4. In Home Assistant das gefundene ESPHome-Gerät hinzufügen und den API-Schlüssel eingeben.
 
