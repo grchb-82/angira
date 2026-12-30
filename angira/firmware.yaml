@@ -1,0 +1,19 @@
+# DODENA ANGIRA: Version und Bausteine. Das Geräteprofil lädt nur diese Datei, aus dem Ordner oder von GitHub.
+
+substitutions:
+  firmware_version: "0.3.1"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.12.0
+  project:
+    name: dodena.angira
+    version: ${firmware_version}
+
+packages:
+  board: !include packages/board.yaml
+  network: !include packages/network.yaml
+  ble_anchor: !include packages/ble_anchor.yaml
+  phones: !include packages/phones.yaml
+  diagnostics: !include packages/diagnostics.yaml

@@ -21,20 +21,30 @@ Es wird nichts verdrahtet.
 
 **Mehrere Anker:** Je Gerät eine Kopie von `angira.yaml` anlegen und darin `device_name` und `friendly_name` ändern, z. B. `angira-flur` und `DODENA ANGIRA Flur`. Den Ordner `angira` nutzen alle gemeinsam.
 
-### Update von 0.2.0
+### Update auf eine neue Version
 
 1. Den Ordner `angira` ersetzen.
-2. In `angira.yaml` und in eigenen Kopien davon die Version anpassen und jeden Anker in ESPHome neu installieren.
+2. Jeden Anker in ESPHome neu installieren.
 
-### Update von 0.1.0
+Die YAML-Dateien der Geräte bleiben dabei, wie sie sind. Die Version steht in `angira/firmware.yaml`.
 
-1. `angira.yaml` und den Ordner `angira` ersetzen.
-2. In eigenen Kopien von `angira.yaml` die Version anpassen und unter `packages:` diese Zeile ergänzen:
+**Einmalig beim Umstieg von einer Version vor 0.3.1:** `angira.yaml` ersetzen und in eigenen Kopien nur den Namen und eigene Werte wie `scan_window` übernehmen. Die Zeile `firmware_version` und die einzelnen Bausteine unter `packages:` entfallen.
 
-   ```yaml
-     phones: !include angira/packages/phones.yaml
-   ```
-3. Jeden Anker in ESPHome neu installieren.
+### Firmware direkt von GitHub
+
+Statt den Ordner zu ersetzen, kann ESPHome bei jedem Installieren den aktuellen Stand laden. Dafür in der YAML-Datei des Geräts die Zeile `firmware: !include angira/firmware.yaml` durch den auskommentierten Abschnitt darunter ersetzen:
+
+```yaml
+packages:
+  firmware:
+    url: https://github.com/grchb-82/angira
+    ref: main
+    path: angira
+    files: [firmware.yaml]
+    refresh: 0s
+```
+
+Um bei einem Stand zu bleiben, bei `ref` den vollständigen Commit-Hash eintragen.
 
 ## In AKUDIKO eintragen
 
@@ -83,7 +93,8 @@ Die Namen der Entitäten mit „AKUDIKO“ nicht in der Firmware ändern, daran 
 
 | Pfad | Inhalt |
 |---|---|
-| `angira.yaml` | Name und Version |
+| `angira.yaml` | Geräteprofil: Name und eigene Werte |
+| `angira/firmware.yaml` | Version und Liste der Bausteine |
 | `angira/packages` | ESPHome-Bausteine: Board, Netzwerk, Anker, iPhones, Diagnose |
 | `angira/beacon_scan.h` | Beacon-Liste und Auswertung der Messung |
 | `angira/phone_keys.h` | Erkennung angelernter iPhones |

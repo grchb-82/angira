@@ -4,8 +4,8 @@
 
 esphome:
   includes:
-    - angira/phone_keys.h
-    - angira/phone_cipher.h
+    - ../phone_keys.h
+    - ../phone_cipher.h
 
 text_sensor:
   # Version der Schlüssel in Gebrauch; die Integration sendet sie, solange sie abweicht.

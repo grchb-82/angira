@@ -1,13 +1,11 @@
 # Commit title
 
-feat: listen for beacons almost without a pause (v0.3.0)
+feat: keep the device files unchanged between versions (v0.3.1)
 
 # Commit note
 
-Measure in sections of 10 seconds one after the other instead of 5 seconds every 30 seconds.
+Move the version and the list of building blocks from angira.yaml to angira/firmware.yaml.
 
-- Listen 45 ms of every 60 ms, with gaps that the retries of a Thread router can use
-- Make the share adjustable with the substitution "scan_window"
-- Start a measurement again if its end was not reported within 20 seconds
-- Do not listen without a connection to Home Assistant, so that Thread can recover
-- Remove the button for fast measurements
+- Keep only the names and own values in the file of a device
+- Allow to load the firmware directly from GitHub
+- Resolve headers relative to the file that uses them
